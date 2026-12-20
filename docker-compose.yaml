@@ -1,0 +1,49 @@
+version: '3.8'
+services:
+    jenkins_yarn_mailutils:
+      image: isaquehg/jenkins_yarn_mailutils
+      container_name: jenkins_yarn_mailutils
+      privileged: true
+      user: root
+      ports:
+       - 8080:8080
+       - 50000:50000
+      volumes:
+        - ./jenkins_compose/jenkins_configuration:/var/jenkins_home
+      links:
+        - mongodb
+      environment:
+        MONGO_URL: mongodb://root:root@mongodb:27017/sportify
+      depends_on:
+        - mongodb
+      restart: always
+      networks:
+        - mongo-network
+
+    mongodb:
+      image: mongo
+      container_name: mongodb
+      ports:
+        - 27017:27017
+      environment:
+        MONGO_INITDB_ROOT_USERNAME: root
+        MONGO_INITDB_ROOT_PASSWORD: root
+      volumes:
+        - ./volumes:/data/db
+      restart: unless-stopped
+    
+    mongo-express:
+      image: mongo-express
+      restart: always
+      ports:
+        - 8081:8081
+      environment:
+        ME_CONFIG_MONGODB_ADMINUSERNAME: root
+        ME_CONFIG_MONGODB_ADMINPASSWORD: root
+        ME_CONFIG_MONGODB_SERVER: mongodb
+      networks:
+        - mongo-network
+
+    networks: 
+      mongo-network:
+        driver: bridge

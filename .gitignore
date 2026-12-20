@@ -1,0 +1,7 @@
+sportify/node_modules
+sportify/dist
+sportify/test/e2e-reports
+*.map
+volumes
+jenkins_compose
+.DS_Store
